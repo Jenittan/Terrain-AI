@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+
+{% block title %}Risk Assessment — {{ location_name }} | TERRAIN / AI{% endblock %}
+
+{% block extra_head %}
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  crossorigin=""
+>
+{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="result-top">
+    <div>
+      <p class="eyebrow">Landslide Risk Assessment</p>
+      <h1 class="page-title">{{ location_name }}</h1>
+      <p class="muted-text small-meta">
+        Coordinates: {{ "%.4f"|format(weather.latitude) }}, {{ "%.4f"|format(weather.longitude) }}
+        {% if weather.elevation_m is not none %}
+          &middot; Elevation: {{ "%.0f"|format(weather.elevation_m) }} m
+        {% endif %}
+        &middot; Observation: {{ weather.observation_time }}
+        &middot; Last Updated: {{ weather.last_updated }}
+      </p>
+    </div>
+    <div class="result-actions">
+      <a
+        href="{{ url_for('map_view', lat=weather.latitude, lon=weather.longitude, location=location_name, risk=prediction.risk_category) }}"
+        class="btn btn-secondary"
+      >
+        Open Full Map
+      </a>
+      <a href="{{ url_for('risk_check') }}" class="btn btn-primary">
+        Check Another Location
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="card risk-summary-card">
+    <div class="risk-header">
+      <div>
+        <p class="eyebrow">Estimated Risk Category</p>
+        <div class="risk-badge risk-badge-{{ prediction.risk_level|lower }}">
+          {{ prediction.risk_category }}
+        </div>
+      </div>
+      {% if prediction.probability_pct is not none %}
+      <div class="risk-metric">
+        <span class="metric-label">Model Susceptibility Score</span>
+        <span class="metric-value">{{ "%.1f"|format(prediction.probability_pct) }}%</span>
+      </div>
+      {% endif %}
+    </div>
+    <p class="risk-explanation">{{ prediction.confidence_explanation }}</p>
+    <p class="notice-inline">
+      <strong>Experimental Estimate Disclaimer:</strong> This is an experimental weather-based
+      risk estimate trained on a synthetic demonstration dataset, not an official landslide
+      warning. {{ survival.official_notice }}
+    </p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="card">
+    <p class="eyebrow">Meteorological Observations</p>
+    <h2 class="section-title">Current Weather Information</h2>
+    <p class="muted-text small-meta">
+      Source: {{ weather.source }} ({{ weather.timezone }})
+    </p>
+    <div class="weather-grid">
+      <div class="weather-cell">
+        <span class="weather-cell-label">Temperature</span>
+        <span class="weather-cell-value">
+          {% if weather.temperature_c is not none %}{{ "%.1f"|format(weather.temperature_c) }} &deg;C{% else %}Unavailable{% endif %}
+        </span>
+      </div>
+      <div class="weather-cell">
+        <span class="weather-cell-label">Relative Humidity</span>
+        <span class="weather-cell-value">
+          {% if weather.humidity_pct is not none %}{{ "%.0f"|format(weather.humidity_pct) }}%{% else %}Unavailable{% endif %}
+        </span>
+      </div>
+      <div class="weather-cell">
+        <span class="weather-cell-label">Current Precipitation</span>
+        <span class="weather-cell-value">
+          {% if weather.rainfall_mm is not none %}{{ "%.2f"|format(weather.rainfall_mm) }} mm{% else %}Unavailable{% endif %}
+        </span>
+      </div>
+      <div class="weather-cell">
+        <span class="weather-cell-label">Recent Rainfall (24h)</span>
+        <span class="weather-cell-value">
+          {% if weather.rainfall_24h_mm is not none %}{{ "%.2f"|format(weather.rainfall_24h_mm) }} mm{% else %}Unavailable{% endif %}
+        </span>
+      </div>
+      <div class="weather-cell">
+        <span class="weather-cell-label">Forecast Rainfall (Next 24h)</span>
+        <span class="weather-cell-value">
+          {% if weather.forecast_rainfall_24h_mm is not none %}{{ "%.2f"|format(weather.forecast_rainfall_24h_mm) }} mm{% else %}Unavailable{% endif %}
+        </span>
+      </div>
+      <div class="weather-cell">
+        <span class="weather-cell-label">Atmospheric Pressure</span>
+        <span class="weather-cell-value">
+          {% if weather.pressure_hpa is not none %}{{ "%.1f"|format(weather.pressure_hpa) }} hPa{% else %}Unavailable{% endif %}
+        </span>
+      </div>
+      <div class="weather-cell">
+        <span class="weather-cell-label">Wind Speed</span>
+        <span class="weather-cell-value">
+          {% if weather.wind_speed_kmh is not none %}{{ "%.1f"|format(weather.wind_speed_kmh) }} km/h{% else %}Unavailable{% endif %}
+        </span>
+      </div>
+      <div class="weather-cell">
+        <span class="weather-cell-label">Soil Moisture</span>
+        <span class="weather-cell-value">
+          {% if weather.soil_moisture is not none %}
+            {{ "%.4f"|format(weather.soil_moisture) }} m&sup3;/m&sup3;
+          {% else %}
+            Unavailable
+          {% endif %}
+        </span>
+        {% if weather.soil_moisture_note %}
+        <span class="weather-cell-note">{{ weather.soil_moisture_note }}</span>
+        {% endif %}
+      </div>
+      <div class="weather-cell">
+        <span class="weather-cell-label">Terrain Slope Angle</span>
+        <span class="weather-cell-value">
+          {% if slope_angle is not none %}{{ "%.1f"|format(slope_angle) }} deg{% else %}Not provided{% endif %}
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="grid-two">
+    <div class="card">
+      <p class="eyebrow">Model Interpretation</p>
+      <h2 class="section-title">Contributing Factors</h2>
+      {% if prediction.contributing_factors %}
+      <ul class="clean-list">
+        {% for factor in prediction.contributing_factors %}
+        <li>{{ factor }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+      <h3 class="sub-heading">Important Limitations</h3>
+      <ul class="clean-list">
+        {% for limitation in prediction.limitations %}
+        <li>{{ limitation }}</li>
+        {% endfor %}
+      </ul>
+
+      {% if prediction.missing_features %}
+      <p class="muted-text small-meta">
+        Unavailable or omitted inputs: {{ prediction.missing_features|join(", ") }}.
+      </p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="guide-card-head">
+        <svg class="mono-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3l8 4v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V7l8-4z" />
+          <path d="M9 12l2 2 4-4" />
+        </svg>
+        <p class="eyebrow" style="margin-bottom:0;">Survival Guidance</p>
+      </div>
+      <h2 class="section-title">{{ survival.category }}</h2>
+      <p class="muted-text">{{ survival.summary }}</p>
+      <ul class="clean-list">
+        {% for action in survival.actions %}
+        <li>{{ action }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="card">
+    <div class="result-top" style="margin-bottom: 1rem;">
+      <div>
+        <p class="eyebrow">Geographic Context</p>
+        <h2 class="section-title" style="margin-bottom: 0;">Selected Location Map</h2>
+      </div>
+      <a
+        href="{{ url_for('map_view', lat=weather.latitude, lon=weather.longitude, location=location_name, risk=prediction.risk_category) }}"
+        class="link-btn"
+      >
+        Expand Interactive Map
+      </a>
+    </div>
+    <div id="result-location-map" class="map-canvas map-canvas-compact" aria-label="Selected location OpenStreetMap"></div>
+    <p class="muted-text small-meta map-disclaimer">
+      {{ map_context.disclaimer }}
+    </p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="section-header">
+    <p class="eyebrow">Preparedness Reference</p>
+    <h2 class="section-title">Practical Safety Checklists</h2>
+  </div>
+  <div class="grid-three">
+    {% for block in survival.preparedness %}
+    <div class="card">
+      <div class="guide-card-head">
+        <svg class="mono-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 8v4l2.5 2.5" />
+        </svg>
+        <h3 class="card-heading">{{ block.title }}</h3>
+      </div>
+      <ul class="clean-list">
+        {% for item in block.points %}
+        <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script
+  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  crossorigin=""
+></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var mapConfig = {{ map_context|tojson }};
+    var mapEl = document.getElementById("result-location-map");
+    if (!mapEl || typeof L === "undefined" || !mapConfig.has_location) {
+      return;
+    }
+
+    var map = L.map("result-location-map", {
+      center: [mapConfig.latitude, mapConfig.longitude],
+      zoom: mapConfig.zoom
+    });
+
+    L.tileLayer(mapConfig.tile_url, {
+      attribution: mapConfig.attribution,
+      maxZoom: 18
+    }).addTo(map);
+
+    var markerIcon = L.divIcon({
+      className: "custom-map-pin",
+      html: '<span class="pin-outer"><span class="pin-inner"></span></span>',
+      iconSize: [24, 24],
+      iconAnchor: [12, 12],
+      popupAnchor: [0, -12]
+    });
+
+    L.marker([mapConfig.latitude, mapConfig.longitude], { icon: markerIcon })
+      .addTo(map)
+      .bindPopup(
+        "<strong>" + mapConfig.location_name + "</strong><br>" +
+        "Lat: " + mapConfig.latitude.toFixed(4) + ", Lon: " + mapConfig.longitude.toFixed(4)
+      )
+      .openPopup();
+  });
+</script>
+{% endblock %}

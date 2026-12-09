@@ -1,0 +1,157 @@
+{
+  "model_type": "RandomForestClassifier",
+  "baseline_type": "LogisticRegression",
+  "dataset_kind": "synthetic_demonstration",
+  "dataset_note": "Synthetic demonstration dataset generated with deterministic domain-inspired thresholds. Not empirically validated real-world landslide survey data.",
+  "dataset_rows": 3000,
+  "train_rows": 2400,
+  "test_rows": 600,
+  "positive_class_rate": 0.4683,
+  "risk_thresholds": {
+    "low_max": 0.35,
+    "moderate_max": 0.7
+  },
+  "trained_at_utc": "2026-12-08T05:25:36.036365+00:00",
+  "metrics": {
+    "random_forest_full_8": {
+      "accuracy": 0.8733,
+      "precision": 0.87,
+      "recall": 0.8577,
+      "f1_score": 0.8638,
+      "roc_auc": 0.9494,
+      "confusion_matrix": [
+        [
+          283,
+          36
+        ],
+        [
+          40,
+          241
+        ]
+      ]
+    },
+    "logistic_baseline_full_8": {
+      "accuracy": 0.88,
+      "precision": 0.8773,
+      "recall": 0.8648,
+      "f1_score": 0.871,
+      "roc_auc": 0.9534,
+      "confusion_matrix": [
+        [
+          285,
+          34
+        ],
+        [
+          38,
+          243
+        ]
+      ]
+    },
+    "random_forest_weather_7": {
+      "accuracy": 0.845,
+      "precision": 0.8133,
+      "recall": 0.8683,
+      "f1_score": 0.8399,
+      "roc_auc": 0.9287,
+      "confusion_matrix": [
+        [
+          263,
+          56
+        ],
+        [
+          37,
+          244
+        ]
+      ]
+    },
+    "logistic_baseline_weather_7": {
+      "accuracy": 0.8467,
+      "precision": 0.8225,
+      "recall": 0.8577,
+      "f1_score": 0.8397,
+      "roc_auc": 0.9296,
+      "confusion_matrix": [
+        [
+          267,
+          52
+        ],
+        [
+          40,
+          241
+        ]
+      ]
+    },
+    "random_forest_weather_no_soil_6": {
+      "accuracy": 0.84,
+      "precision": 0.8013,
+      "recall": 0.8754,
+      "f1_score": 0.8367,
+      "roc_auc": 0.9202,
+      "confusion_matrix": [
+        [
+          258,
+          61
+        ],
+        [
+          35,
+          246
+        ]
+      ]
+    },
+    "random_forest_full_no_soil_7": {
+      "accuracy": 0.8733,
+      "precision": 0.8868,
+      "recall": 0.8363,
+      "f1_score": 0.8608,
+      "roc_auc": 0.9456,
+      "confusion_matrix": [
+        [
+          289,
+          30
+        ],
+        [
+          46,
+          235
+        ]
+      ]
+    },
+    "random_forest_minimal_weather_3": {
+      "accuracy": 0.8317,
+      "precision": 0.802,
+      "recall": 0.8505,
+      "f1_score": 0.8256,
+      "roc_auc": 0.9209,
+      "confusion_matrix": [
+        [
+          260,
+          59
+        ],
+        [
+          42,
+          239
+        ]
+      ]
+    }
+  },
+  "feature_importances": {
+    "full_8": {
+      "rainfall_mm": 0.2066,
+      "rainfall_24h_mm": 0.2904,
+      "soil_moisture": 0.1455,
+      "humidity_pct": 0.1047,
+      "temperature_c": 0.0275,
+      "pressure_hpa": 0.0749,
+      "wind_speed_kmh": 0.0489,
+      "slope_angle_deg": 0.1016
+    },
+    "weather_7": {
+      "rainfall_mm": 0.2688,
+      "rainfall_24h_mm": 0.2963,
+      "soil_moisture": 0.1489,
+      "humidity_pct": 0.1145,
+      "temperature_c": 0.0387,
+      "pressure_hpa": 0.0821,
+      "wind_speed_kmh": 0.0505
+    }
+  }
+}

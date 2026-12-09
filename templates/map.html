@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Location Map | TERRAIN / AI{% endblock %}
+
+{% block extra_head %}
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  crossorigin=""
+>
+{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="result-top">
+    <div>
+      <p class="eyebrow">Geographic View</p>
+      <h1 class="page-title">Location Map</h1>
+      <p class="muted-text small-meta">
+        {% if map_context.has_location %}
+          Showing {{ map_context.location_name }} ({{ "%.4f"|format(map_context.latitude) }}, {{ "%.4f"|format(map_context.longitude) }})
+          {% if map_context.risk_category %}
+            &middot; Estimated Status: {{ map_context.risk_category }}
+          {% endif %}
+        {% else %}
+          Search for a city or coordinates below, or run a Risk Check to mark a location.
+        {% endif %}
+      </p>
+    </div>
+    {% if map_context.has_location %}
+    <div class="result-actions">
+      <a
+        href="{{ url_for('assess', lat=map_context.latitude, lon=map_context.longitude, location_name=map_context.location_name) }}"
+        class="btn btn-primary"
+      >
+        Assess Risk Here
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="card">
+    <form action="{{ url_for('map_view') }}" method="get" class="map-search-form">
+      <label for="map-city-input" class="sr-only">Search city or coordinates</label>
+      <input
+        type="text"
+        id="map-city-input"
+        name="city"
+        value="{{ city_query }}"
+        placeholder="Search city, town, or latitude, longitude"
+      >
+      <button type="submit" class="btn btn-primary">Show on Map</button>
+    </form>
+
+    {% if map_context.error %}
+    <div class="notice notice-strong" role="alert">
+      {{ map_context.error }}
+    </div>
+    {% endif %}
+
+    <div id="location-map" class="map-canvas" aria-label="Interactive OpenStreetMap"></div>
+
+    <p class="muted-text small-meta map-disclaimer">
+      {{ map_context.disclaimer }}
+    </p>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script
+  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  crossorigin=""
+></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var mapConfig = {{ map_context|tojson }};
+    var mapEl = document.getElementById("location-map");
+    if (!mapEl || typeof L === "undefined") {
+      return;
+    }
+
+    var map = L.map("location-map", {
+      center: [mapConfig.latitude, mapConfig.longitude],
+      zoom: mapConfig.zoom
+    });
+
+    L.tileLayer(mapConfig.tile_url, {
+      attribution: mapConfig.attribution,
+      maxZoom: 18
+    }).addTo(map);
+
+    if (mapConfig.has_location) {
+      var markerIcon = L.divIcon({
+        className: "custom-map-pin",
+        html: '<span class="pin-outer"><span class="pin-inner"></span></span>',
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
+        popupAnchor: [0, -12]
+      });
+
+      var popupText = "<strong>" + mapConfig.location_name + "</strong><br>" +
+        "Lat: " + mapConfig.latitude.toFixed(4) + ", Lon: " + mapConfig.longitude.toFixed(4);
+      if (mapConfig.risk_category) {
+        popupText += "<br>Estimate: " + mapConfig.risk_category;
+      }
+
+      L.marker([mapConfig.latitude, mapConfig.longitude], { icon: markerIcon })
+        .addTo(map)
+        .bindPopup(popupText)
+        .openPopup();
+    }
+  });
+</script>
+{% endblock %}

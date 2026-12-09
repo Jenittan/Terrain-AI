@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block title %}TERRAIN / AI — Understand the Terrain. Be Ready for the Unexpected.{% endblock %}
+
+{% block full_bleed_top %}
+<section class="hero-stage">
+  <div class="hero-topo-layer" aria-hidden="true">
+    <canvas class="topo-canvas" data-topo="prominent" data-seed="4217"></canvas>
+  </div>
+
+  <div class="container hero-inner">
+    <div class="hero-header">
+      <p class="eyebrow">Environmental Terrain Intelligence</p>
+      <h1 class="hero-title">Understand the Terrain.</h1>
+      <h2 class="hero-subtitle">Be Ready for the Unexpected.</h2>
+      <p class="hero-lead">
+        Real-time weather intelligence and AI-assisted landslide risk awareness to help
+        communities stay informed and prepared.
+      </p>
+      <div class="hero-actions">
+        <button type="button" id="hero-check-btn" class="btn btn-primary">
+          Check Current Risk
+        </button>
+        <a href="#how-it-works" class="btn btn-secondary">
+          Explore How It Works
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-showcase">
+      <div class="terrain-plate">
+        <div class="terrain-plate-frame">
+          <svg
+            class="terrain-svg"
+            viewBox="0 0 960 440"
+            role="img"
+            aria-label="Editorial duotone geological mountain terrain and slope survey illustration"
+          >
+            <defs>
+              <linearGradient id="skyWash" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F7F7F2" stop-opacity="1" />
+                <stop offset="100%" stop-color="#183D32" stop-opacity="0.06" />
+              </linearGradient>
+              <linearGradient id="ridgeFar" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#183D32" stop-opacity="0.16" />
+                <stop offset="100%" stop-color="#183D32" stop-opacity="0.05" />
+              </linearGradient>
+              <linearGradient id="ridgeMid" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#183D32" stop-opacity="0.34" />
+                <stop offset="100%" stop-color="#183D32" stop-opacity="0.14" />
+              </linearGradient>
+              <linearGradient id="ridgeNear" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#183D32" stop-opacity="0.68" />
+                <stop offset="100%" stop-color="#183D32" stop-opacity="0.38" />
+              </linearGradient>
+            </defs>
+
+            <rect x="0" y="0" width="960" height="440" fill="url(#skyWash)" />
+
+            <!-- Subtle survey gridlines -->
+            <g stroke="#183D32" stroke-opacity="0.09" stroke-width="1">
+              <line x1="160" y1="0" x2="160" y2="440" />
+              <line x1="320" y1="0" x2="320" y2="440" />
+              <line x1="480" y1="0" x2="480" y2="440" />
+              <line x1="640" y1="0" x2="640" y2="440" />
+              <line x1="800" y1="0" x2="800" y2="440" />
+              <line x1="0" y1="110" x2="960" y2="110" />
+              <line x1="0" y1="220" x2="960" y2="220" />
+              <line x1="0" y1="330" x2="960" y2="330" />
+            </g>
+
+            <!-- Distant atmospheric mountain ridge -->
+            <path
+              d="M0,260 L110,205 L210,230 L335,148 L450,196 L575,112 L710,175 L825,134 L960,198 L960,440 L0,440 Z"
+              fill="url(#ridgeFar)"
+            />
+            <path
+              d="M0,260 L110,205 L210,230 L335,148 L450,196 L575,112 L710,175 L825,134 L960,198"
+              fill="none"
+              stroke="#183D32"
+              stroke-opacity="0.22"
+              stroke-width="1"
+            />
+
+            <!-- Midground steep slope formation -->
+            <path
+              d="M0,305 L95,268 L188,215 L290,262 L412,188 L525,244 L650,165 L770,236 L885,204 L960,248 L960,440 L0,440 Z"
+              fill="url(#ridgeMid)"
+            />
+            <path
+              d="M188,215 L220,285 M412,188 L465,275 M650,165 L710,268"
+              stroke="#183D32"
+              stroke-opacity="0.22"
+              stroke-width="1"
+            />
+
+            <!-- Foreground geological slope and strata cross-section -->
+            <path
+              d="M0,352 L145,295 L268,332 L392,268 L518,325 L678,248 L805,310 L960,282 L960,440 L0,440 Z"
+              fill="url(#ridgeNear)"
+            />
+            <path
+              d="M0,378 Q240,342 480,368 T960,348"
+              fill="none"
+              stroke="#F7F7F2"
+              stroke-opacity="0.28"
+              stroke-width="1"
+            />
+            <path
+              d="M0,404 Q260,378 520,398 T960,382"
+              fill="none"
+              stroke="#F7F7F2"
+              stroke-opacity="0.20"
+              stroke-width="1"
+            />
+
+            <!-- Minimal elevation survey markers -->
+            <g stroke="#183D32" fill="#F7F7F2" stroke-width="1.2">
+              <circle cx="575" cy="112" r="4" />
+              <line x1="575" y1="84" x2="575" y2="108" stroke-dasharray="2 2" />
+              <circle cx="412" cy="188" r="4" />
+              <circle cx="678" cy="248" r="4" />
+            </g>
+            <g fill="#183D32" fill-opacity="0.65" font-family="Inter, sans-serif" font-size="10" letter-spacing="1.4">
+              <text x="586" y="102">CREST ELEV. SURVEY</text>
+              <text x="424" y="182">SLOPE PROFILE B</text>
+              <text x="690" y="242">OBSERVATION POINT</text>
+            </g>
+          </svg>
+        </div>
+        <div class="terrain-plate-meta">
+          <span>Elevation &amp; Slope Profile</span>
+          <span>Live Open-Meteo Telemetry</span>
+        </div>
+      </div>
+
+      <div class="floating-grid">
+        <div class="floating-card floating-card-1">
+          <div class="floating-card-kicker">LIVE WEATHER</div>
+          <p class="floating-card-text">Real-time environmental conditions.</p>
+        </div>
+        <div class="floating-card floating-card-2">
+          <div class="floating-card-kicker">RAINFALL MONITOR</div>
+          <p class="floating-card-text">Monitor recent precipitation.</p>
+        </div>
+        <div class="floating-card floating-card-3">
+          <div class="floating-card-kicker">AI RISK ANALYSIS</div>
+          <p class="floating-card-text">Estimate potential landslide risk.</p>
+        </div>
+        <div class="floating-card floating-card-4">
+          <div class="floating-card-kicker">SAFETY GUIDANCE</div>
+          <p class="floating-card-text">Get practical preparedness information.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<section id="risk-check" class="section">
+  <div class="section-header">
+    <p class="eyebrow">Real-Time Assessment</p>
+    <h2 class="section-title">Location and Risk Check</h2>
+    <p class="section-subtitle">
+      Grant browser location permission or enter any city, town, or latitude/longitude pair
+      to retrieve current weather parameters and evaluate susceptibility.
+    </p>
+  </div>
+
+  {% if error_message %}
+  <div class="notice notice-strong" role="alert">
+    <strong>Unable to complete risk check:</strong> {{ error_message }}
+  </div>
+  {% endif %}
+
+  <div class="grid-two">
+    <div class="card">
+      <h3 class="card-heading">Option 1: Device Location</h3>
+      <p class="muted-text">
+        Request permission from your browser to read your current latitude and longitude.
+        Coordinates are used solely to query live Open-Meteo weather data.
+      </p>
+      <div class="card-actions">
+        <button type="button" id="detect-location-btn" class="btn btn-primary">
+          Use Current Location
+        </button>
+      </div>
+      <div id="geo-status" class="status-box" aria-live="polite">
+        Location not yet requested.
+      </div>
+    </div>
+
+    <div class="card" id="manual-location">
+      <h3 class="card-heading">Option 2: Manual Location Entry</h3>
+      <form id="assess-form" action="{{ url_for('assess') }}" method="post" novalidate>
+        <input type="hidden" id="lat-input" name="lat" value="">
+        <input type="hidden" id="lon-input" name="lon" value="">
+        <input type="hidden" id="location-name-input" name="location_name" value="">
+
+        <div class="form-group">
+          <label for="city-input">City, Town, or Coordinates (lat, lon)</label>
+          <div class="input-row">
+            <input
+              type="text"
+              id="city-input"
+              name="city"
+              value="{{ city_query }}"
+              placeholder="e.g. Shimla, Seattle, or 27.7172, 85.3240"
+              autocomplete="off"
+            >
+            <button type="button" id="lookup-city-btn" class="btn btn-secondary">
+              Search
+            </button>
+          </div>
+          <p class="field-hint">
+            Search to choose from matching places, or submit directly.
+          </p>
+        </div>
+
+        <div id="geocode-results" class="geocode-results" hidden></div>
+
+        <div id="selected-coords-box" class="selected-box" hidden>
+          <span class="selected-label">Selected Location:</span>
+          <span id="selected-coords-text"></span>
+          <button type="button" id="clear-selection-btn" class="link-btn">Clear</button>
+        </div>
+
+        <div class="form-group">
+          <label for="slope-input">Local Slope Angle in Degrees (Optional)</label>
+          <input
+            type="number"
+            id="slope-input"
+            name="slope_angle"
+            value="{{ slope_angle }}"
+            min="0"
+            max="75"
+            step="0.5"
+            placeholder="Leave blank if unknown"
+          >
+          <p class="field-hint">
+            If omitted, the weather-only model runs without assuming a slope angle.
+          </p>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="submit-assess-btn" class="btn btn-primary">
+            Assess Landslide Risk
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="how-it-works" class="section">
+  <div class="section-header">
+    <p class="eyebrow">Methodology</p>
+    <h2 class="section-title">How the System Works</h2>
+    <p class="section-subtitle">
+      A transparent workflow connecting live meteorological observations with machine
+      learning estimation and practical preparedness actions.
+    </p>
+  </div>
+  <div class="grid-three">
+    <div class="card">
+      <p class="step-label">01 / Weather Retrieval</p>
+      <h3 class="card-heading">Open-Meteo Observations</h3>
+      <p class="muted-text">
+        Queries current temperature, relative humidity, atmospheric pressure, wind speed,
+        active precipitation, 24-hour rainfall accumulation, and shallow soil moisture.
+      </p>
+    </div>
+    <div class="card">
+      <p class="step-label">02 / Risk Classification</p>
+      <h3 class="card-heading">Random Forest Estimate</h3>
+      <p class="muted-text">
+        Evaluates observed parameters through a Joblib-persisted Random Forest classifier and
+        maps the output score to LOW, MODERATE, or HIGH risk using documented thresholds.
+      </p>
+    </div>
+    <div class="card">
+      <p class="step-label">03 / Preparedness &amp; Map</p>
+      <h3 class="card-heading">Guidance &amp; Context</h3>
+      <p class="muted-text">
+        Displays tailored survival guidance, an interactive OpenStreetMap location view, and
+        clear explanations of contributing factors and modeling limitations.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="card">
+    <p class="eyebrow">Public Safety Context</p>
+    <h2 class="section-title">Importance of Landslide Awareness</h2>
+    <p>
+      Landslides frequently occur during sustained or intense rainfall when infiltrating water
+      raises pore-water pressure and weakens slope materials. Monitoring cumulative rainfall,
+      surface saturation, and physical ground warning signs helps households prepare essential
+      supplies, avoid steep embankments or cut roads, and respond promptly to advisories.
+    </p>
+    <p class="notice-inline">
+      <strong>Official Authority Notice:</strong> {{ official_notice }}
+    </p>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if focus_risk_check %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var section = document.getElementById("risk-check");
+    if (section) {
+      section.scrollIntoView({ behavior: "smooth" });
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

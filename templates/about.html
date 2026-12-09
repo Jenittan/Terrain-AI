@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}About | TERRAIN / AI{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <p class="eyebrow">System Documentation</p>
+  <h1 class="page-title">About TERRAIN / AI</h1>
+  <p class="section-subtitle">
+    Architecture, Open-Meteo integration, machine learning evaluation, and scientific limitations.
+  </p>
+</section>
+
+<section class="section-tight">
+  <div class="grid-two">
+    <div class="card">
+      <h2 class="section-title">Project Objective</h2>
+      <p>
+        The AI-Based Real-Time Landslide Survival Guide (TERRAIN / AI) is an environmental
+        awareness and preparedness application. It retrieves current and recent meteorological
+        observations for any user-selected location, evaluates precipitation and soil-saturation
+        conditions with a trained classifier, and presents risk-tiered safety guidance.
+      </p>
+    </div>
+    <div class="card">
+      <h2 class="section-title">Technologies Used</h2>
+      <ul class="clean-list">
+        <li>Backend: Python and Flask</li>
+        <li>Machine Learning: Scikit-learn, Pandas, NumPy, and Joblib</li>
+        <li>Weather &amp; Geocoding: Open-Meteo Forecast and Geocoding REST APIs</li>
+        <li>Mapping: Leaflet with OpenStreetMap base tiles</li>
+        <li>Frontend: HTML5, CSS3, Vanilla JavaScript, and Canvas contour rendering</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="card">
+    <h2 class="section-title">Weather API Integration</h2>
+    <p>
+      For each assessment, the backend validates user coordinates and queries the Open-Meteo
+      Forecast API dynamically using the requested latitude and longitude. No location is
+      hardcoded. Retrieved observations include temperature, relative humidity, atmospheric
+      pressure, wind speed, current precipitation, 24-hour antecedent rainfall accumulation,
+      24-hour forecast rainfall, and shallow soil moisture (0-9 cm model grid layers when available).
+    </p>
+    <p class="muted-text" style="margin-bottom:0;">
+      If an optional parameter such as soil moisture is unavailable at a given coordinate, the
+      system reports it as unavailable and selects a compatible trained model rather than
+      substituting an invented number.
+    </p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="card">
+    <h2 class="section-title">Machine Learning Methodology</h2>
+    {% if model_error %}
+      <p class="notice notice-strong">{{ model_error }}</p>
+    {% elif metadata %}
+      <p>
+        A Random Forest classifier is trained on a deterministic, domain-inspired synthetic
+        demonstration dataset ({{ metadata.dataset_rows }} samples, stratified 80/20 split:
+        {{ metadata.train_rows }} train / {{ metadata.test_rows }} test rows) and compared
+        against a Logistic Regression baseline. Predicted probabilities are classified using
+        documented thresholds: LOW RISK (&lt; {{ (metadata.risk_thresholds.low_max * 100)|int }}%),
+        MODERATE RISK ({{ (metadata.risk_thresholds.low_max * 100)|int }}%-{{ ((metadata.risk_thresholds.moderate_max * 100)|int) - 1 }}%),
+        and HIGH RISK (&ge; {{ (metadata.risk_thresholds.moderate_max * 100)|int }}%).
+      </p>
+
+      {% set rf_full = metadata.metrics.random_forest_full_8 %}
+      {% set lr_full = metadata.metrics.logistic_baseline_full_8 %}
+      {% set rf_weather = metadata.metrics.random_forest_weather_7 %}
+
+      <h3 class="sub-heading">Held-Out Test Set Performance</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Model Variant</th>
+              <th>Accuracy</th>
+              <th>Precision</th>
+              <th>Recall</th>
+              <th>F1-Score</th>
+              <th>ROC AUC</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Random Forest (8 features incl. slope)</td>
+              <td>{{ "%.4f"|format(rf_full.accuracy) }}</td>
+              <td>{{ "%.4f"|format(rf_full.precision) }}</td>
+              <td>{{ "%.4f"|format(rf_full.recall) }}</td>
+              <td>{{ "%.4f"|format(rf_full.f1_score) }}</td>
+              <td>{{ "%.4f"|format(rf_full.roc_auc) }}</td>
+            </tr>
+            <tr>
+              <td>Logistic Regression Baseline (8 features)</td>
+              <td>{{ "%.4f"|format(lr_full.accuracy) }}</td>
+              <td>{{ "%.4f"|format(lr_full.precision) }}</td>
+              <td>{{ "%.4f"|format(lr_full.recall) }}</td>
+              <td>{{ "%.4f"|format(lr_full.f1_score) }}</td>
+              <td>{{ "%.4f"|format(lr_full.roc_auc) }}</td>
+            </tr>
+            <tr>
+              <td>Random Forest (7 weather-only features)</td>
+              <td>{{ "%.4f"|format(rf_weather.accuracy) }}</td>
+              <td>{{ "%.4f"|format(rf_weather.precision) }}</td>
+              <td>{{ "%.4f"|format(rf_weather.recall) }}</td>
+              <td>{{ "%.4f"|format(rf_weather.f1_score) }}</td>
+              <td>{{ "%.4f"|format(rf_weather.roc_auc) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-two about-subgrid">
+        <div>
+          <h3 class="sub-heading">Confusion Matrix (Random Forest, 8 Features)</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Actual \ Predicted</th>
+                  <th>Stable (0)</th>
+                  <th>Susceptible (1)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>Stable (0)</th>
+                  <td>{{ rf_full.confusion_matrix[0][0] }}</td>
+                  <td>{{ rf_full.confusion_matrix[0][1] }}</td>
+                </tr>
+                <tr>
+                  <th>Susceptible (1)</th>
+                  <td>{{ rf_full.confusion_matrix[1][0] }}</td>
+                  <td>{{ rf_full.confusion_matrix[1][1] }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h3 class="sub-heading">Feature Importances (Weather-Only Model)</h3>
+          <dl class="data-list">
+            {% for fname, fval in metadata.feature_importances.weather_7.items() %}
+            <div class="data-row">
+              <dt>{{ fname }}</dt>
+              <dd>{{ "%.4f"|format(fval) }}</dd>
+            </div>
+            {% endfor %}
+          </dl>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="card">
+    <h2 class="section-title">System Limitations</h2>
+    <ul class="clean-list">
+      <li>
+        <strong>Synthetic Demonstration Dataset:</strong> Because no standardized global empirical
+        landslide dataset with synchronized hourly Open-Meteo soil moisture and pressure variables
+        is included, the model is trained on a clearly labeled synthetic demonstration dataset.
+        It does not provide scientifically validated landslide predictions.
+      </li>
+      <li>
+        <strong>Weather Alone Is Insufficient:</strong> Landslide occurrence depends heavily on
+        local slope geometry, bedrock and soil type, groundwater hydrology, vegetation cover,
+        drainage infrastructure, seismic shaking, and human excavation.
+      </li>
+      <li>
+        <strong>Grid Resolution:</strong> Open-Meteo values represent gridded meteorological
+        estimates rather than site-specific rain gauges or geotechnical sensors.
+      </li>
+      <li>
+        <strong>Official Alerts Priority:</strong> {{ official_notice }}
+      </li>
+    </ul>
+  </div>
+</section>
+{% endblock %}

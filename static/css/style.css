@@ -1,0 +1,1207 @@
+/* ==========================================================================
+   TERRAIN / AI — AI-Based Real-Time Landslide Survival Guide
+   Strict Two-Color System:
+     Primary:   #183D32 (rgb(24, 61, 50))
+     Secondary: #F7F7F2 (rgb(247, 247, 242))
+   ========================================================================== */
+
+:root {
+  --green: #183D32;
+  --offwhite: #F7F7F2;
+  --green-90: rgba(24, 61, 50, 0.90);
+  --green-75: rgba(24, 61, 50, 0.75);
+  --green-55: rgba(24, 61, 50, 0.55);
+  --green-28: rgba(24, 61, 50, 0.28);
+  --green-16: rgba(24, 61, 50, 0.16);
+  --green-08: rgba(24, 61, 50, 0.08);
+  --green-04: rgba(24, 61, 50, 0.04);
+  --offwhite-94: rgba(247, 247, 242, 0.94);
+  --offwhite-82: rgba(247, 247, 242, 0.82);
+
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --transition: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: 0.96875rem;
+  line-height: 1.65;
+  color: var(--green);
+  background-color: var(--offwhite);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Global Subtle Topographic Backdrop */
+.topo-backdrop-global {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.topo-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.site-header,
+.site-main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: opacity var(--transition);
+}
+
+a:hover {
+  opacity: 0.72;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+h1, h2, h3, h4 {
+  margin-top: 0;
+  color: var(--green);
+}
+
+p {
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* ==========================================================================
+   Navigation Bar
+   ========================================================================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: var(--offwhite-94);
+  border-bottom: 1px solid var(--green-16);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 68px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--green);
+}
+
+.brand:hover {
+  opacity: 0.8;
+}
+
+.brand-sep {
+  color: var(--green-55);
+  font-weight: 400;
+}
+
+.brand-secondary {
+  font-weight: 500;
+  color: var(--green-75);
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nav-link {
+  position: relative;
+  display: inline-block;
+  padding: 0.45rem 0.85rem;
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--green-75);
+  border-radius: var(--radius-sm);
+  transition: color var(--transition), background-color var(--transition);
+}
+
+.nav-link:hover {
+  color: var(--green);
+  background-color: var(--green-04);
+  opacity: 1;
+}
+
+.nav-link.is-active {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.nav-link.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0.85rem;
+  right: 0.85rem;
+  bottom: 0.18rem;
+  height: 1.5px;
+  background-color: var(--green);
+}
+
+.nav-toggle {
+  display: none;
+  padding: 0.42rem 0.85rem;
+  border: 1px solid var(--green-28);
+  border-radius: var(--radius-sm);
+  background-color: var(--offwhite);
+  color: var(--green);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Main & Footer
+   ========================================================================== */
+.site-main {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  overflow-x: clip;
+  padding-bottom: 4.5rem;
+}
+
+.site-footer {
+  border-top: 1px solid var(--green-16);
+  background-color: var(--offwhite-94);
+  padding: 2rem 0;
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.footer-left {
+  max-width: 620px;
+}
+
+.footer-brand {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 0.35rem;
+}
+
+.footer-note {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--green-75);
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  font-size: 0.8125rem;
+}
+
+.footer-links a {
+  text-decoration: none;
+  color: var(--green-75);
+}
+
+.footer-links a:hover {
+  color: var(--green);
+  text-decoration: underline;
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid var(--green);
+  transition:
+    background-color var(--transition),
+    color var(--transition),
+    border-color var(--transition),
+    transform var(--transition),
+    box-shadow var(--transition),
+    filter var(--transition);
+}
+
+.btn-primary {
+  background-color: var(--green);
+  color: var(--offwhite);
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(0.86);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px var(--green-16);
+  opacity: 1;
+}
+
+.btn-secondary {
+  background-color: var(--offwhite);
+  color: var(--green);
+  border-color: var(--green-28);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--green);
+  color: var(--offwhite);
+  border-color: var(--green);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px var(--green-16);
+  opacity: 1;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px var(--green-16);
+}
+
+.btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Hero Section & Prominent Topographic Canvas
+   ========================================================================== */
+.hero-stage {
+  position: relative;
+  overflow: hidden;
+  padding: 4.5rem 0 4.5rem;
+  border-bottom: 1px solid var(--green-16);
+}
+
+.hero-topo-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-header {
+  max-width: 720px;
+  margin: 0 auto 3.25rem;
+  text-align: center;
+}
+
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--green-55);
+  margin-bottom: 0.9rem;
+}
+
+.hero-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.05rem, 5vw, 3.85rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  margin-bottom: 0.25rem;
+}
+
+.hero-subtitle {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 4.4vw, 3.35rem);
+  font-weight: 500;
+  font-style: italic;
+  line-height: 1.1;
+  color: var(--green-75);
+  margin-bottom: 1.35rem;
+}
+
+.hero-lead {
+  max-width: 560px;
+  margin: 0 auto 2rem;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--green-75);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85rem;
+}
+
+/* Central Landscape Composition + Floating Cards */
+.hero-showcase {
+  position: relative;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 1.25rem 0;
+}
+
+.terrain-plate {
+  position: relative;
+  max-width: 720px;
+  margin: 0 auto;
+  border: 1px solid var(--green-28);
+  border-radius: var(--radius-md);
+  background-color: var(--offwhite);
+  padding: 0.75rem;
+  box-shadow: 0 18px 42px var(--green-08);
+}
+
+.terrain-plate-frame {
+  position: relative;
+  border: 1px solid var(--green-16);
+  background-color: var(--offwhite);
+  overflow: hidden;
+}
+
+.terrain-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.terrain-plate-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.65rem 0.35rem 0.2rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--green-55);
+}
+
+.floating-grid {
+  pointer-events: none;
+}
+
+.floating-card {
+  position: absolute;
+  width: 215px;
+  padding: 0.95rem 1.05rem;
+  background-color: var(--offwhite-94);
+  border: 1px solid var(--green-28);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 10px 26px var(--green-08);
+  pointer-events: auto;
+  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+
+.floating-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--green-55);
+  box-shadow: 0 14px 30px var(--green-16);
+}
+
+.floating-card-kicker {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 0.25rem;
+}
+
+.floating-card-text {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--green-75);
+}
+
+.floating-card-1 {
+  top: 2rem;
+  left: 0;
+}
+
+.floating-card-2 {
+  top: 3.25rem;
+  right: 0;
+}
+
+.floating-card-3 {
+  bottom: 4.75rem;
+  left: 0.25rem;
+}
+
+.floating-card-4 {
+  bottom: 4.25rem;
+  right: 0.25rem;
+}
+
+/* ==========================================================================
+   Page Sections, Editorial Typography & Surfaces
+   ========================================================================== */
+.section {
+  padding-top: 4rem;
+}
+
+.section-tight {
+  padding-top: 2.25rem;
+}
+
+.page-header {
+  padding-top: 2.75rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--green-16);
+}
+
+.page-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 3.6vw, 2.85rem);
+  font-weight: 500;
+  line-height: 1.12;
+  margin-bottom: 0.55rem;
+}
+
+.section-header {
+  margin-bottom: 1.75rem;
+}
+
+.section-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.65rem, 2.8vw, 2.2rem);
+  font-weight: 500;
+  line-height: 1.18;
+  margin-bottom: 0.45rem;
+}
+
+.section-subtitle {
+  color: var(--green-75);
+  margin-bottom: 0;
+  max-width: 640px;
+}
+
+.card-heading {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.6rem;
+}
+
+.sub-heading {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--green-75);
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.grid-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.grid-three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.card {
+  background-color: var(--offwhite-94);
+  border: 1px solid var(--green-16);
+  border-radius: var(--radius-md);
+  padding: 1.75rem;
+  min-width: 0;
+}
+
+.muted-text {
+  color: var(--green-75);
+}
+
+.small-meta {
+  font-size: 0.8125rem;
+}
+
+.step-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--green-55);
+  margin-bottom: 0.65rem;
+}
+
+/* ==========================================================================
+   Forms & Location Controls
+   ========================================================================== */
+.form-group {
+  margin-bottom: 1.15rem;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin-bottom: 0.4rem;
+}
+
+.input-row {
+  display: flex;
+  gap: 0.55rem;
+}
+
+input[type="text"],
+input[type="number"] {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--green-28);
+  border-radius: var(--radius-sm);
+  background-color: var(--offwhite);
+  color: var(--green);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  transition: border-color var(--transition);
+}
+
+input[type="text"]::placeholder,
+input[type="number"]::placeholder {
+  color: var(--green-55);
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus {
+  border-color: var(--green);
+  outline: 2px solid var(--green-28);
+  outline-offset: 1px;
+}
+
+.field-hint {
+  margin-top: 0.4rem;
+  margin-bottom: 0;
+  font-size: 0.8125rem;
+  color: var(--green-55);
+}
+
+.form-actions,
+.card-actions {
+  margin-top: 1.25rem;
+}
+
+.status-box {
+  margin-top: 1.15rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--green-16);
+  border-radius: var(--radius-sm);
+  background-color: var(--green-04);
+  font-size: 0.875rem;
+  color: var(--green-75);
+}
+
+.selected-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1.15rem;
+  padding: 0.75rem 0.95rem;
+  border: 1px solid var(--green);
+  border-radius: var(--radius-sm);
+  background-color: var(--green-04);
+  font-size: 0.875rem;
+}
+
+.selected-label {
+  font-weight: 600;
+}
+
+.geocode-results {
+  margin-bottom: 1.15rem;
+  border: 1px solid var(--green-28);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background-color: var(--offwhite);
+}
+
+.geocode-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.7rem 0.9rem;
+  border: none;
+  border-bottom: 1px solid var(--green-16);
+  background-color: var(--offwhite);
+  color: var(--green);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background-color var(--transition);
+}
+
+.geocode-option:last-child {
+  border-bottom: none;
+}
+
+.geocode-option:hover {
+  background-color: var(--green-08);
+}
+
+/* ==========================================================================
+   Notices, Risk Tiers & Data Presentation
+   ========================================================================== */
+.notice {
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--green-28);
+  border-radius: var(--radius-sm);
+  background-color: var(--green-04);
+  margin-bottom: 1.5rem;
+  font-size: 0.9rem;
+}
+
+.notice-strong {
+  border-color: var(--green);
+  background-color: var(--green-08);
+}
+
+.notice-inline {
+  margin-top: 1.1rem;
+  margin-bottom: 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--green-16);
+  font-size: 0.9rem;
+  color: var(--green-75);
+}
+
+.result-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.risk-summary-card {
+  border-color: var(--green-28);
+}
+
+.risk-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 1.1rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--green-16);
+}
+
+.risk-badge {
+  display: inline-block;
+  padding: 0.42rem 0.95rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid var(--green);
+}
+
+.risk-badge-low {
+  background-color: var(--offwhite);
+  color: var(--green);
+  border-color: var(--green-28);
+}
+
+.risk-badge-moderate {
+  background-color: var(--green-08);
+  color: var(--green);
+  border: 1.5px solid var(--green);
+}
+
+.risk-badge-high {
+  background-color: var(--green);
+  color: var(--offwhite);
+  border: 1.5px solid var(--green);
+}
+
+.risk-badge-insufficient {
+  background-color: var(--green-04);
+  color: var(--green-75);
+  border-style: dashed;
+}
+
+.risk-metric {
+  text-align: right;
+}
+
+.metric-label {
+  display: block;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--green-55);
+}
+
+.metric-value {
+  font-family: var(--font-serif);
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--green);
+}
+
+.risk-explanation {
+  margin-bottom: 0;
+}
+
+.tier-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.tier-summary {
+  margin-top: 0.5rem;
+  color: var(--green-75);
+}
+
+.mono-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  stroke: var(--green);
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.guide-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.65rem;
+}
+
+.guide-card-head h3 {
+  margin: 0;
+}
+
+/* Weather & Metric Data Grid */
+.weather-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--green-16);
+  border-left: 1px solid var(--green-16);
+  margin-top: 1rem;
+}
+
+.weather-cell {
+  padding: 1rem;
+  border-right: 1px solid var(--green-16);
+  border-bottom: 1px solid var(--green-16);
+  background-color: var(--offwhite);
+}
+
+.weather-cell-label {
+  display: block;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--green-55);
+  margin-bottom: 0.35rem;
+}
+
+.weather-cell-value {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.weather-cell-note {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.75rem;
+  color: var(--green-55);
+}
+
+.data-list {
+  margin: 0;
+}
+
+.data-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.62rem 0;
+  border-bottom: 1px solid var(--green-16);
+}
+
+.data-row:last-child {
+  border-bottom: none;
+}
+
+.data-row dt {
+  color: var(--green-75);
+  font-size: 0.9rem;
+}
+
+.data-row dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.clean-list {
+  margin: 0.5rem 0 1rem;
+  padding-left: 1.2rem;
+}
+
+.clean-list li {
+  margin-bottom: 0.5rem;
+}
+
+.clean-list:last-child {
+  margin-bottom: 0;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-bottom: 1.25rem;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.65rem 0.8rem;
+  text-align: left;
+  border: 1px solid var(--green-16);
+}
+
+.data-table thead th {
+  background-color: var(--green-04);
+  font-weight: 600;
+}
+
+.about-subgrid {
+  margin-top: 1.25rem;
+}
+
+/* ==========================================================================
+   Map Section & Leaflet Two-Color Alignment
+   ========================================================================== */
+.map-search-form {
+  display: flex;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+.map-search-form input[type="text"] {
+  flex: 1;
+}
+
+.map-canvas {
+  width: 100%;
+  height: 440px;
+  border: 1px solid var(--green-28);
+  border-radius: var(--radius-sm);
+  background-color: var(--green-04);
+}
+
+.map-canvas-compact {
+  height: 320px;
+}
+
+.map-canvas .leaflet-tile-pane {
+  filter: grayscale(100%) contrast(1.06);
+}
+
+.map-disclaimer {
+  margin-top: 0.85rem;
+  margin-bottom: 0;
+}
+
+.custom-map-pin {
+  background: transparent;
+  border: none;
+}
+
+.pin-outer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--green);
+  border: 2px solid var(--offwhite);
+  box-shadow: 0 3px 10px var(--green-28);
+}
+
+.pin-inner {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--offwhite);
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background-color: var(--offwhite);
+  color: var(--green);
+  border: 1px solid var(--green-28);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 6px 18px var(--green-16);
+}
+
+.leaflet-bar a,
+.leaflet-bar a:hover {
+  background-color: var(--offwhite);
+  color: var(--green);
+  border-bottom-color: var(--green-16);
+}
+
+/* ==========================================================================
+   Responsive Layout (Tablet & Mobile)
+   ========================================================================== */
+@media (max-width: 980px) {
+  .floating-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1.25rem;
+    pointer-events: auto;
+  }
+
+  .floating-card {
+    position: static;
+    width: 100%;
+  }
+
+  .grid-three {
+    grid-template-columns: 1fr;
+  }
+
+  .weather-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .header-inner {
+    flex-wrap: wrap;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .nav-toggle {
+    display: inline-block;
+  }
+
+  .site-nav {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.65rem 0;
+    border-top: 1px solid var(--green-16);
+  }
+
+  .site-nav.is-open {
+    display: flex;
+  }
+
+  .nav-link.is-active::after {
+    display: none;
+  }
+
+  .nav-link.is-active {
+    background-color: var(--green-08);
+  }
+
+  .container {
+    padding: 0 1.15rem;
+  }
+
+  .hero-stage {
+    padding: 2.75rem 0 3rem;
+  }
+
+  .hero-header {
+    margin-bottom: 2.25rem;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .terrain-plate {
+    padding: 0.5rem;
+  }
+
+  .terrain-plate-meta {
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+    font-size: 0.6875rem;
+  }
+
+  .grid-two {
+    grid-template-columns: 1fr;
+  }
+
+  .floating-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .weather-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .risk-metric {
+    text-align: left;
+  }
+
+  .input-row,
+  .map-search-form {
+    flex-direction: column;
+  }
+
+  .btn,
+  .hero-actions .btn,
+  .result-actions .btn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .map-canvas {
+    height: 320px;
+  }
+}

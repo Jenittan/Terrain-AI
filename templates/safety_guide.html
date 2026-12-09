@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Safety Guide | TERRAIN / AI{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <p class="eyebrow">Emergency Reference</p>
+  <h1 class="page-title">Landslide Survival Guide</h1>
+  <p class="section-subtitle">
+    Practical safety steps organized by estimated risk level alongside household
+    preparedness and physical terrain warning signs.
+  </p>
+</section>
+
+<section class="section-tight">
+  <div class="notice notice-strong">
+    <strong>Authority Notice:</strong> {{ guides.official_notice }}
+  </div>
+
+  <div class="section-header">
+    <h2 class="section-title">Actions by Risk Level</h2>
+  </div>
+  <div class="grid-three">
+    {% for tier in guides.tiers %}
+    <div class="card">
+      <div class="tier-header">
+        <div class="risk-badge risk-badge-{{ tier.level|lower }}">
+          {{ tier.category }}
+        </div>
+        <svg class="mono-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3l8 4v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V7l8-4z" />
+        </svg>
+      </div>
+      <p class="tier-summary">{{ tier.summary }}</p>
+      <ul class="clean-list">
+        {% for action in tier.actions %}
+        <li>{{ action }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="section-header">
+    <p class="eyebrow">Preparedness</p>
+    <h2 class="section-title">Emergency Preparedness and Warning Signs</h2>
+  </div>
+  <div class="grid-three">
+    {% for block in guides.preparedness %}
+    <div class="card">
+      <div class="guide-card-head">
+        <svg class="mono-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 8v4l2.5 2.5" />
+        </svg>
+        <h3 class="card-heading">{{ block.title }}</h3>
+      </div>
+      <ul class="clean-list">
+        {% for item in block.points %}
+        <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
